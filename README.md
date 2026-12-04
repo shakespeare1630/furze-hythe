@@ -1,7 +1,7 @@
 # Image-to-Three.js reconstruction
 
-This miner collects Three.js drafts through the competition witness, compares their renders with the prompt image,
-keeps long thin objects at the angle the photo shows and returns one module within the per-prompt limits.
+This miner writes one draft through the competition witness, keeps long thin objects at the slant the photo shows and
+refines it over up to nineteen gated rounds with listed differences and late detail work, returning one module.
 
 Entry point: `main.py` -> `async generate(image, seed, witness) -> str | None`. The plan is in `miner404/versions.py`.
 

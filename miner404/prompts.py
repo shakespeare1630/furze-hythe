@@ -118,6 +118,17 @@ code), then exactly one ```javascript fenced code block with the complete improv
 Current module:
 {source}"""
 
+PLAYBOOK = (
+    "\n\nHow this judge scores, measured on renders like these. Use it to choose what to fix now:\n"
+    "- Biggest gain: put each key part where the photo has it and at the photo's angle. A part shifted by 3% of the "
+    "object's size or tilted 10 degrees is already a clear loss, so move and turn parts boldly until they line up with "
+    "the photo.\n"
+    "- Next: give a key part its photo size when it is plainly off. 15% is visible, and too big is worse than too small.\n"
+    "- Losses to avoid: a part the photo does not show (worse than leaving one out), deleting a part the photo has, a "
+    "simplified pattern or print, a shifted hue, a washed-out color, a changed lightness, more shine or metal than the "
+    "photo.\n"
+    "- No effect: parts under about 2% of the object's size.")
+
 REWRITE_FOCUS = {
     "": "",
     "shape": "\n\nIn this rewrite, spend your effort on items 1 and 2: pose, silhouette and proportions. Leave colors and "
@@ -228,6 +239,9 @@ _RETURN_ONLY = "Return only the JavaScript module: no Markdown fences, no explan
 _EDIT_STEP = ("In this step you EDIT an existing module: reply in the format the user message asks for (a short list of "
               "differences, then SEARCH/REPLACE edit blocks against the current module), not with a new module.")
 GENERATE_CHAIN_PATCH = GENERATE_CHAIN.replace(_RETURN_ONLY, _EDIT_STEP, 1)
+_REWRITE_STEP = ("In this step you REWRITE an existing module: reply in the format the user message asks for (a short list of "
+                 "differences, then the complete improved module in exactly one ```javascript fenced code block).")
+assert GENERATE_CHAIN.count(_RETURN_ONLY) == 1
 assert GENERATE_CHAIN_PATCH != GENERATE_CHAIN
 
 
@@ -325,6 +339,11 @@ def patch_instructions(instructions: str) -> str:
     return instructions.replace(_RETURN_ONLY, _EDIT_STEP, 1)
 
 
+def rewrite_instructions(instructions: str) -> str:
+    """a full rewrite answers in its own reply format (differences list, then one fenced module), as the user message asks"""
+    return instructions.replace(_RETURN_ONLY, _REWRITE_STEP, 1)
+
+
 TR_SYSTEM = "You read the visible text on a product photo exactly. Reply with JSON only."
 TR_USER = ("List every piece of visible text, number, logo lettering, label or marking on the main object in this photo. Copy each "
            "exactly as printed, letter by letter, even if the spelling looks unusual or the words are not real; do not correct, "
@@ -340,3 +359,21 @@ def tr_schema() -> dict:
     return {"format": {"type": "json_schema", "name": "visible_text", "strict": True, "schema": {
         "type": "object", "additionalProperties": False, "required": ["texts"],
         "properties": {"texts": {"type": "array", "items": item}}}}}
+
+
+# the object-class read before the drafts (pipeline.read_class; not asked for a photo of a long thin object slanting
+# across it); rounds 3 and 5 carry the short guide on which differences matter most only for a "soft" object
+CLASS_SYSTEM = "You sort the main object of a product photo into one of two groups. Reply with JSON only."
+CLASS_USER = ("Which group does the main object in this photo belong to?\n"
+              "hard: an electronic device or machine (a phone, computer, camera, headphones, speaker, appliance or other "
+              "gadget), a musical instrument, a vehicle (a car, truck, motorbike, bicycle, boat, aircraft, train or "
+              "similar) or a hand tool (a hammer, wrench, screwdriver, pliers, saw, drill or similar).\n"
+              "soft: everything else, for example food, plants, animals and other organic things, plush and other toys, "
+              "books and printed items, buildings, containers, lamps and other lighting, kitchenware, furniture, "
+              "jewellery and decorations.")
+
+
+def class_schema() -> dict:
+    return {"format": {"type": "json_schema", "name": "object_class", "strict": True, "schema": {
+        "type": "object", "additionalProperties": False, "required": ["class"],
+        "properties": {"class": {"type": "string", "enum": ["hard", "soft"]}}}}}
