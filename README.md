@@ -1,7 +1,7 @@
 # Image-to-Three.js reconstruction
 
-This miner writes one draft through the competition witness, keeps long thin objects at the slant the photo shows and
-refines it over up to nineteen gated rounds with listed differences and late detail work, returning one module.
+This miner writes one draft through the competition witness, keeps the pose the photo shows and refines it with
+list-first rewrites and welded part joins, returning one module within the cost limit.
 
 Entry point: `main.py` -> `async generate(image, seed, witness) -> str | None`. The plan is in `miner404/versions.py`.
 
